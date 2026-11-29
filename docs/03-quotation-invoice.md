@@ -1,7 +1,7 @@
 # Quotation & Invoice — Your Survival Kit
 
-**Developer:** [Your Full Name] · **Reg No:** [Your Registration Number]
-**Quote No:** YSK-2026-001 · **Date:** [Date] · **Valid until:** [Date + 30 days]
+**Developer:** Angella Mirembe · **Reg No:** 2025/U/MMU/BCS/00066
+**Quote No:** YSK-2026-001 · **Date:** 21/11/26 · **Valid until:** 22/12/26
 
 ## Quotation
 

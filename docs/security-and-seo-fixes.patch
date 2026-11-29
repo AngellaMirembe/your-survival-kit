@@ -1,0 +1,258 @@
+From 03450cf8c2fcd7689b61f57994788fff45c417c7 Mon Sep 17 00:00:00 2001
+From: Angella Mirembe <angella@example.com>
+Date: Sun, 29 Nov 2026 08:12:27 +0000
+Subject: [PATCH] fix: secure session cookies, hide DB errors, real sitemap
+ URL, corrected README
+
+---
+ README.md                      | 141 +++++++++++++++++----------------
+ database/your_survival_kit.sql |   2 +-
+ includes/config.php            |  12 ++-
+ robots.txt                     |   2 +-
+ 4 files changed, 85 insertions(+), 72 deletions(-)
+
+diff --git a/README.md b/README.md
+index 4f3750c..16c739a 100755
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,8 @@
+ # Your Survival Kit — Website Project
+ 
+-A fully functional, multi-page charity website for **Your Survival Kit**, a youth-led organisation that gathers everyday essentials and gives them to children in unprivileged situations.
++A multi-page charity website for **Your Survival Kit**, a youth-led organisation in Uganda that gathers everyday essentials and gives them to children in underprivileged situations.
++
++Live site: https://yoursurvivalkit.online
+ 
+ ## Stack
+ 
+@@ -8,101 +10,102 @@ A fully functional, multi-page charity website for **Your Survival Kit**, a yout
+ |---|---|
+ | Frontend | HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, vanilla JavaScript |
+ | Backend | PHP 8.1+ (plain PHP, no framework) |
+-| Database | MySQL / MariaDB via PDO prepared statements |
+-| Server | Apache with `mod_rewrite` (XAMPP locally, cPanel in production) |
++| Database | MySQL / MariaDB through PDO prepared statements |
++| Server | Apache with `mod_rewrite` (local Apache + MariaDB; production on InfinityFree shared hosting) |
++| Deployment | GitHub Actions uploads the project over FTP on every push to `main` |
+ 
+ No CMS is used. This is a custom PHP application, chosen because the client needs a small, fast, secure site with a few database-driven features and non-technical staff who can edit content through a simple admin panel.
+ 
+-## Quick start (XAMPP)
++## Run it locally
++
++1. Place the project folder in your web root (for example `htdocs/` in XAMPP, or `/var/www/html/` on Linux with Apache).
++2. Start Apache and MySQL/MariaDB.
++3. Create a database called `your_survival_kit` and import `database/your_survival_kit.sql` (phpMyAdmin → Import, or `mysql your_survival_kit < database/your_survival_kit.sql`).
++4. Check the local defaults in `includes/config.php` (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`) and match them to your local database user.
++5. Visit the site in your browser, and the admin panel at `/admin/login.php`.
++
++Base paths and URLs are detected automatically, so the same files work in a subfolder locally and at a domain root on the live server. `setup-lamp.sh` automates a local Linux set-up.
++
++**Admin account:** the SQL file seeds one administrator. Change its password on first login in **Admin → Settings**. Credentials for the live site are supplied separately in the handover pack and are not stored in this repository.
+ 
+-1. Copy the whole `your-survival-kit` folder into `C:\xampp\htdocs\` (or your XAMPP `htdocs` folder).
+-2. Start **Apache** and **MySQL** in XAMPP.
+-3. Open **phpMyAdmin** → **Import** → choose `database/your_survival_kit.sql` → **Go**.
+-4. Open `includes/config.php` and set your database credentials (default: `root` / empty password).
+-5. Visit `http://localhost/your-survival-kit/` in your browser.
+-6. Staff login: `http://localhost/your-survival-kit/admin/login.php`
+-   - Email: `admin@your-survival-kit.org`
+-   - Password: `ChangeMe123!` — **change it immediately** in Admin → Settings.
++## Live configuration (secrets stay off GitHub)
+ 
+-> Base paths and URLs are detected automatically, so the same files work in a subfolder locally and at a domain root on the live server.
++`includes/config.php` first looks for `includes/config.live.php`. If it exists, the live database details are read from it; otherwise the local defaults apply.
+ 
+-## Going live (cPanel)
++1. On the server, create `includes/config.live.php` in File Manager.
++2. Define `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` and `DB_CHARSET` in it.
++3. The file is listed in `.gitignore`, so it is never committed or overwritten by a deployment.
+ 
+-1. Create the MySQL database + user in cPanel and add the user to the database with **All Privileges**.
+-2. Import `database/your_survival_kit.sql` through cPanel phpMyAdmin.
+-3. Upload the **contents** of this folder to `public_html` (not the folder itself).
+-4. Edit `includes/config.php` with the live DB credentials.
+-5. Point your domain's DNS / nameservers to the hosting account.
+-6. Install the free SSL certificate in cPanel and force HTTPS (already configured in `.htaccess` for non-local hosts).
+-7. Create professional email accounts (`info@`, `support@`) in cPanel → Email Accounts.
+-8. Update `robots.txt` with your real sitemap URL.
++## Deployment
+ 
+-See `docs/deployment-guide.md` for the full checklist.
++1. Create the MySQL database and user in the hosting control panel and import `database/your_survival_kit.sql` through phpMyAdmin.
++2. Point the domain's nameservers to the hosting provider and add the domain to the hosting account.
++3. Add three repository secrets in GitHub (**Settings → Secrets and variables → Actions**): `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
++4. Push to `main`. The workflow in `.github/workflows/deploy.yml` uploads the files to the domain's `htdocs` folder.
++5. Request a free SSL certificate for the domain. The root `.htaccess` then forces HTTPS on all non-local hosts.
++6. Verify the site in Google Search Console and submit `sitemap.php`.
++
++See `docs/06-deployment-guide.docx` for the full record.
+ 
+ ## What is included
+ 
+ ### Public pages
+-- **Home** (`index.php`) — hero, editable impact counters, mission, programmes preview, latest stories, CTA
+-- **About** (`about.php`) — story, values, youth-led rationale, team placeholders
+-- **What We Do** (`what-we-do.php`) — four programmes and selection policy
+-- **Gallery** (`gallery.php`) — database-driven photo grid, category filters, lightbox, placeholders
+-- **News** (`news.php`) — featured story, paginated article list
+-- **Article** (`news-post.php?slug=…`) — full story, author, share links, related posts, view counter
+-- **Donate** (`donate.php`) — pledge form recorded in MySQL, impact tiers, item donations
+-- **Get Involved** (`volunteer.php`) — volunteer application form
+-- **Contact** (`contact.php`) — message form, contact details, FAQ, map placeholder
+-- **404** (`404.php`), **Newsletter endpoint** (`newsletter.php`), **Sitemap** (`sitemap.php`)
++- **Home** (`index.php`): hero, editable impact counters, mission, programmes preview, latest stories, call to action
++- **About** (`about.php`): story, values, youth-led rationale, team
++- **What We Do** (`what-we-do.php`): programmes and selection policy
++- **Gallery** (`gallery.php`): database-driven photo grid, category filters, lightbox
++- **News** (`news.php`): featured story and paginated article list
++- **Article** (`news-post.php?slug=…`): full story, author, share links, related posts, view counter
++- **Events** (`events.php`): upcoming and past events
++- **Donate** (`donate.php`): pledge form recorded in MySQL, impact tiers, item donations (test mode, no online charge)
++- **Get Involved** (`volunteer.php`): volunteer application form
++- **Contact** (`contact.php`): message form, contact details, FAQ
++- **404** (`404.php`), **newsletter endpoint** (`newsletter.php`), **sitemap** (`sitemap.php`)
+ 
+ ### Admin panel (`/admin/`)
+-Login with rate limiting, then manage:
+-- Dashboard with counts, recent pledges, messages and a **SQL JOIN** of news + authors
+-- News & Stories — full **CRUD** with image upload
+-- Gallery — full **CRUD** with validated uploads
+-- Donations — view, filter, change status, delete
+-- Volunteers — view, filter, change status, delete
+-- Messages — read, mark read/unread, delete
+-- Subscribers — add and remove
+-- Settings — edit site text, impact stats (CRUD) and change password
+-
+-### Security implemented
++Login with a lockout after repeated failures, then:
++- **Dashboard:** counts, recent pledges and messages, and a **SQL JOIN** of news and authors
++- **News & Stories:** full **CRUD** with image upload
++- **Events:** create, edit and delete events
++- **Gallery:** full **CRUD** with validated uploads
++- **Page content:** edit the wording of public pages
++- **Donations, Volunteers, Messages:** view, filter, change status, delete
++- **Subscribers:** add and remove
++- **Settings:** site text, impact statistics and password change
++
++### Security
+ - PDO prepared statements for every dynamic query
+-- `htmlspecialchars()` on all output via `e()`
++- `htmlspecialchars()` on all output through `e()`
+ - CSRF tokens on every form
+-- `password_hash()` / `password_verify()` for staff passwords
+-- Session regeneration on login, 15-minute lockout after 5 failed attempts
+-- Direct access blocked to `includes/`, `database/` and PHP files in `uploads/`
+-- Upload MIME/size validation and safe random filenames
++- `password_hash()` and `password_verify()` for staff passwords
++- Session regeneration on login; `HttpOnly`, `Secure` and `SameSite` session cookies
++- Session-based lockout after 5 failed logins for 15 minutes
++- Direct access blocked to `includes/`, `database/`, `storage/` and `docs/`, and PHP execution blocked in `uploads/`
++- Upload MIME and size validation with safe random file names
+ - HTTPS forced on live hosts, security headers, directory indexing disabled
++- Database errors are logged on the server, not shown to visitors
+ 
+-### SEO implemented
+-- Friendly URLs (`/about`, `/news/my-story`, `/sitemap.xml`) via `.htaccess`
++### SEO
++- Friendly URLs (`/about`, `/news/my-story`, `/sitemap.xml`) through `.htaccess`
+ - Per-page titles, meta descriptions, canonical and Open Graph tags
+-- Dynamic XML sitemap + `robots.txt`, semantic headings and image alt text
++- Dynamic XML sitemap and `robots.txt`, semantic headings and image alt text
+ 
+ ## Folder map
+ 
+ ```
+ your-survival-kit/
+ ├── index.php, about.php, what-we-do.php, gallery.php, news.php,
+-│   news-post.php, donate.php, volunteer.php, contact.php,
++│   news-post.php, events.php, donate.php, volunteer.php, contact.php,
+ │   newsletter.php, 404.php, sitemap.php, robots.txt, .htaccess
+ ├── admin/            Admin panel (login, dashboard, CRUD pages)
+-├── includes/         config, helpers, auth, header, footer (not web-accessible)
+-├── assets/           css/style.css, js/main.js, img/ (logo + placeholders)
+-├── uploads/          Runtime uploads (writable by the server)
+-├── database/         your_survival_kit.sql — schema + starter content
+-└── docs/             Client engagement & professional documentation pack
++├── includes/         config, helpers, auth, header, footer, mail (not web-accessible)
++├── assets/           css/style.css, js/main.js, img/ (logo + images)
++├── uploads/          Photos and images used by the site
++├── database/         your_survival_kit.sql (schema and starter content)
++├── docs/             Client engagement and professional documentation pack (.docx)
++└── .github/workflows/deploy.yml   Automatic FTP deployment
+ ```
+ 
+-## Replacing placeholders
+-
+-All placeholder images live in `assets/img/`. Replace them with real, consented photos. Gallery photos and story cover images can be uploaded in the admin panel. Team names, contact addresses, social links and map embed are placeholders too — update them in **Admin → Settings** and in the contact page.
++## Content
+ 
+-## Default credentials (change before going live)
+-
+-| Item | Value |
+-|---|---|
+-| Admin email | `admin@your-survival-kit.org` |
+-| Admin password | `ChangeMe123!` |
+-| Database | `your_survival_kit` |
+-| DB user | `root` (local default) |
++Gallery photos, story covers and event images are managed in the admin panel. Only publish photos that the client has approved and for which consent is held, especially where children appear.
+diff --git a/database/your_survival_kit.sql b/database/your_survival_kit.sql
+index cace933..070d2af 100755
+--- a/database/your_survival_kit.sql
++++ b/database/your_survival_kit.sql
+@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
+   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+ ) ENGINE=InnoDB;
+ 
+--- Default login: admin@your-survival-kit.org  /  ChangeMe123!
++-- Seeded administrator account. Change the password on first login (Admin -> Settings).
+ -- CHANGE THIS PASSWORD IMMEDIATELY AFTER FIRST LOGIN.
+ INSERT INTO admin_users (name, email, password_hash, role) VALUES
+ ('Site Administrator', 'admin@your-survival-kit.org',
+diff --git a/includes/config.php b/includes/config.php
+index ad611e5..83fcbbf 100755
+--- a/includes/config.php
++++ b/includes/config.php
+@@ -5,6 +5,15 @@
+  */
+ 
+ if (session_status() === PHP_SESSION_NONE) {
++    $cookieSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
++        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
++    session_set_cookie_params([
++        'lifetime' => 0,
++        'path'     => '/',
++        'secure'   => $cookieSecure,
++        'httponly' => true,
++        'samesite' => 'Lax',
++    ]);
+     session_start();
+ }
+ 
+@@ -71,11 +80,12 @@ try {
+         PDO::ATTR_EMULATE_PREPARES   => false,
+     ]);
+ } catch (PDOException $e) {
++    error_log('Database connection failed: ' . $e->getMessage());
+     http_response_code(500);
+     die('<!doctype html><html><head><meta charset="utf-8"><title>Site unavailable</title></head>'
+         . '<body style="font-family:sans-serif;text-align:center;padding:5rem">'
+         . '<h1>We will be right back</h1><p>The site is temporarily unavailable. Please try again shortly.</p>'
+-        . '<!-- DB error: ' . htmlspecialchars($e->getMessage()) . ' --></body></html>');
++        . '</body></html>');
+ }
+ 
+ /* ---------------------------------------------------------------
+diff --git a/robots.txt b/robots.txt
+index adc1942..5d0dbfc 100755
+--- a/robots.txt
++++ b/robots.txt
+@@ -6,4 +6,4 @@ Disallow: /database/
+ Disallow: /docs/
+ Disallow: /uploads/
+ 
+-Sitemap: https://your-domain.example/sitemap.xml
++Sitemap: https://yoursurvivalkit.online/sitemap.xml
+-- 
+2.43.0
+
